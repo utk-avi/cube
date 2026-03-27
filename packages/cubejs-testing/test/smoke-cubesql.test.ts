@@ -980,6 +980,20 @@ filter_subq AS (
       expect(res.rows).toMatchSnapshot('measure-with-ad-hoc-filters-and-original-measure');
     });
 
+    test('measure in view with ad-hoc filter', async () => {
+      const query = `
+      SELECT
+        SUM(CASE
+          WHEN status = 'processed' THEN totalAmount
+        END) AS new_amount
+      FROM
+        OrdersView
+      `;
+
+      const res = await connection.query(query);
+      expect(res.rows).toMatchSnapshot('measure-in-view-with-ad-hoc-filters');
+    });
+
     /// Query references `updatedAt` in three places: in outer projection, in grouping key and in window
     /// Incoming query is consistent: all three references same column
     /// This tests that generated SQL for pushdown remains consistent:
